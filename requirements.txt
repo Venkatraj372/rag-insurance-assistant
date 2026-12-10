@@ -1,0 +1,7 @@
+numpy
+scipy
+scikit-learn
+matplotlib
+sentence-transformers>=3
+torch>=2.1
+pytest

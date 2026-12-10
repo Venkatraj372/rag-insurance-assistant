@@ -1,0 +1,74 @@
+{
+  "llm": "ollama:qwen2.5:3b",
+  "retriever": "fine-tuned MiniLM",
+  "answerable": {
+    "closed book (no sources)": {
+      "n": 40,
+      "retrieval_hit": null,
+      "refusal_rate": 0.0,
+      "cites_a_source": 0.0,
+      "citation_accuracy": null,
+      "similarity_to_gold": 0.7653,
+      "groundedness": 0.1458,
+      "fully_grounded_answers": 0.05,
+      "avg_seconds": 3.667
+    },
+    "RAG, BM25 top 3": {
+      "n": 40,
+      "retrieval_hit": 0.6,
+      "refusal_rate": 0.1,
+      "cites_a_source": 1.0,
+      "citation_accuracy": 0.6111,
+      "similarity_to_gold": 0.795,
+      "groundedness": 0.5486,
+      "fully_grounded_answers": 0.3889,
+      "avg_seconds": 3.8025
+    },
+    "RAG, fine-tuned MiniLM top 3": {
+      "n": 40,
+      "retrieval_hit": 0.75,
+      "refusal_rate": 0.025,
+      "cites_a_source": 1.0,
+      "citation_accuracy": 0.5641,
+      "similarity_to_gold": 0.7927,
+      "groundedness": 0.6303,
+      "fully_grounded_answers": 0.4359,
+      "avg_seconds": 4.2945
+    },
+    "RAG, fine-tuned MiniLM top 6": {
+      "n": 40,
+      "retrieval_hit": 0.85,
+      "refusal_rate": 0.05,
+      "cites_a_source": 0.9737,
+      "citation_accuracy": 0.5676,
+      "similarity_to_gold": 0.7989,
+      "groundedness": 0.6014,
+      "fully_grounded_answers": 0.3158,
+      "avg_seconds": 4.3867
+    }
+  },
+  "unanswerable": {
+    "unanswerable, strict prompt": {
+      "n": 20,
+      "retrieval_hit": null,
+      "refusal_rate": 0.95,
+      "cites_a_source": 1.0,
+      "citation_accuracy": 0.0,
+      "similarity_to_gold": null,
+      "groundedness": 0.2,
+      "fully_grounded_answers": 0.0,
+      "avg_seconds": 2.828
+    },
+    "unanswerable, loose prompt": {
+      "n": 20,
+      "retrieval_hit": null,
+      "refusal_rate": 0.2,
+      "cites_a_source": 0.4375,
+      "citation_accuracy": 0.0,
+      "similarity_to_gold": null,
+      "groundedness": 0.1979,
+      "fully_grounded_answers": 0.0,
+      "avg_seconds": 3.68
+    }
+  }
+}
