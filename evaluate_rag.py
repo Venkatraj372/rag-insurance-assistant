@@ -115,7 +115,7 @@ def plot(results):
     axes[0].legend(frameon=False, fontsize=8, ncol=2, loc="upper left")
     bn = list(B)
     refuse = [B[n]["refusal_rate"] for n in bn]
-    bars = axes[1].bar(bn, refuse, color=["#16a34a", "#ea580c"])
+    bars = axes[1].bar([n.replace("unanswerable, ", "") for n in bn], refuse, color=["#16a34a", "#ea580c"])
     for b, v in zip(bars, refuse):
         axes[1].text(b.get_x() + b.get_width() / 2, v + 0.02, f"{v:.0%}", ha="center", fontsize=10)
     axes[1].set_ylim(0, 1.1)

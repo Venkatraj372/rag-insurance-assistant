@@ -34,8 +34,50 @@ There's no single "right wording", so each answer gets several automatic checks:
 
 ## Results
 
-<!-- RESULTS: filled in after running evaluate_rag.py -->
-_Run `python evaluate_rag.py` to fill in this section._
+LLM: `qwen2.5:3b` (local, RTX 3050 4 GB, about 4 s per answer). Retriever: the Day 14 fine-tuned MiniLM.
+
+![Results](plots/rag_results.png)
+
+### Experiment A: 40 answerable questions
+
+| Setup | Correct answer retrieved | Cited a correct source | **Sentences supported by sources** | Fully grounded answers | Similarity to expert | Said "I don't know" |
+|---|---|---|---|---|---|---|
+| Closed book (LLM memory only) | — | — | **15%** | 5% | 0.77 | 0% |
+| RAG, BM25, top 3 | 60% | 61% | 55% | 39% | 0.80 | 10% |
+| **RAG, fine-tuned embeddings, top 3** | 75% | 56% | **63%** | **44%** | 0.79 | 3% |
+| RAG, fine-tuned embeddings, top 6 | **85%** | 57% | 60% | 32% | 0.80 | 5% |
+
+### Experiment B: 20 questions the documents can't answer (Indian insurance vs a US corpus)
+
+| Prompt | Said "I don't know" | Made up an answer |
+|---|---|---|
+| **Strict:** "use ONLY the sources, otherwise say I don't know" | **95%** | 5% |
+| Loose: "use the sources to help answer" | 20% | **80%** |
+
+### What I learned
+
+1. **Without sources, only 15% of the LLM's sentences could be backed by the expert answers.** It sounds fluent and confident either way. With RAG, 63% of sentences were supported: **4x more grounded**.
+2. **Similarity to the expert answer barely moved (0.77 → 0.80).** A generic, confident answer *sounds* like the real one, so embedding similarity can't catch hallucinations. Groundedness can. Choosing the right metric is half the work.
+3. **A better retriever means a better RAG.** The Day 14 fine-tuned retriever put the right answer in the context 75% of the time vs 60% for BM25, and answers were more grounded (63% vs 55%).
+4. **More context isn't free.** Top 6 retrieved the right answer more often (85%), but answers were *less* grounded (60%) and fully grounded answers dropped from 44% to 32%. More passages give a small model more to mix up.
+5. **One prompt line is the difference between "I don't know" and making things up.** On questions the documents can't answer, the strict prompt refused 95% of the time. The loose prompt answered 80% of them anyway, from memory or by stretching unrelated US answers. For example:
+   > **Q:** Can I claim a tax deduction under Section 80D for my parents' health insurance premium?
+   > **Loose prompt:** "Based on the sources, you *cannot* claim a tax deduction under Section 80D for your parents' health insurance premium…"
+
+   That's wrong (Section 80D does allow it), and it claims to be "based on the sources", which were about US taxes. **Strict prompt:** "I don't know based on the provided sources." ✅
+6. **Citations need checking too.** Only about 56–61% of answers cited a passage that was actually a correct answer, even when the right passage was in the context. A 3B model sometimes cites the nearby wrong source.
+
+### My own question (`ask.py`)
+
+> **Q:** my car was hit while parked, will my rates go up?
+> **A:** Based on source [1], if your car was hit while parked and you are found at fault, your car insurance rates may go up. However, if the accident was due to a non-at-fault situation… the rates might not increase. [2] indicates…
+
+It retrieved the right source and cited it, but the 3B model mixed up the parked-car details. This is why groundedness checks, or a bigger model, matter before anything goes to a customer.
+
+### Limitations, honestly
+- 40 + 20 questions is a small sample, so read the differences of a few points as trends, not proof.
+- The NLI judge is a small model. It also marks meta-sentences like "Source [2] advises…" as unsupported, which pulls groundedness down for answers written in that style. Spot-check [`examples.md`](examples.md).
+- The first query after starting Ollama is slow (model loading). After that, about 4 s per answer.
 
 ## Run it
 
